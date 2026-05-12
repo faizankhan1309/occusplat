@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OccluSplat v2 — Full Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0d0f;
+    --bg2: #111518;
+    --bg3: #181d22;
+    --border: #1e2830;
+    --border2: #263038;
+    --text: #e2e8ef;
+    --muted: #7a8d9c;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --red: #ef4444;
+    --orange: #f97316;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --purple: #a855f7;
+    --new: #f97316;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  /* ── HEADER ── */
+  .hero {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 0 36px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #60a5fa;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e2e8ef 30%, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 600px;
+    margin: 0 auto 24px;
+  }
+  .hero-pills {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .pill-blue { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.25); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.25); color: #67e8f9; }
+  .pill-red { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); color: #fca5a5; }
+  .pill-orange { background: rgba(249,115,22,0.08); border-color: rgba(249,115,22,0.25); color: #fdba74; }
+  .pill-green { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); color: #86efac; }
+  .pill-purple { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.25); color: #d8b4fe; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+  .section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .sec-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .new-badge {
+    display: inline-block;
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.4);
+    color: var(--orange);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* ── NAV TABS ── */
+  .tab-nav {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 6px; border-radius: 10px; margin-bottom: 32px;
+  }
+  .tab-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 8px 16px; border-radius: 7px;
+    font-family: 'Inter', sans-serif; font-size: 13px;
+    color: var(--muted); transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--bg3); }
+  .tab-btn.active { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 600;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .card-body p { margin-bottom: 8px; }
+  .card-body p:last-child { margin-bottom: 0; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+  /* ── ARCHITECTURE PIPELINE ── */
+  .pipeline {
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .pipe-step {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 0 16px;
+  }
+  .pipe-line-col {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .pipe-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid; flex-shrink: 0; margin-top: 4px;
+  }
+  .pipe-connector {
+    width: 2px; flex: 1;
+    background: linear-gradient(to bottom, var(--border2), var(--border));
+    margin: 4px 0;
+    min-height: 16px;
+  }
+  .pipe-content {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 12px;
+  }
+  .pipe-content.new-step {
+    border-color: rgba(249,115,22,0.35);
+    background: rgba(249,115,22,0.04);
+  }
+  .pipe-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .pipe-model {
+    color: var(--muted); font-size: 12px; font-family: 'IBM Plex Mono', monospace;
+    margin-top: 6px;
+  }
+
+  /* ── TABLES ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 14px;
+    background: var(--bg3); color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td.mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent2); }
+  td.muted { color: var(--muted); }
+  td.new-row { color: var(--orange); }
+  .check { color: var(--green); }
+  .cross { color: var(--red); }
+  .partial { color: var(--yellow); }
+
+  /* ── NOVELTY CONTRIBUTIONS ── */
+  .contrib-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px; font-weight: 800;
+    color: var(--border2);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .contrib-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px; position: relative; overflow: hidden;
+  }
+  .contrib-card.new-contrib {
+    border-color: rgba(249,115,22,0.35);
+  }
+  .contrib-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .contrib-card.c1::before { background: var(--accent); }
+  .contrib-card.c2::before { background: var(--accent2); }
+  .contrib-card.c3::before { background: var(--purple); }
+  .contrib-card.c4::before { background: var(--orange); }
+
+  /* ── KPI TABLE ── */
+  .kpi-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .kpi-bar { height: 6px; border-radius: 3px; background: var(--border); flex: 1; overflow: hidden; }
+  .kpi-fill { height: 100%; border-radius: 3px; }
+
+  /* ── DEMO STEPS ── */
+  .demo-step {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .demo-step:last-child { border-bottom: none; }
+  .demo-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    background: var(--bg3); border: 1px solid var(--border);
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; line-height: 1.6; color: #94a3b8;
+    overflow-x: auto; margin: 16px 0;
+  }
+  .code-block .kw { color: #60a5fa; }
+  .code-block .fn { color: #67e8f9; }
+  .code-block .cm { color: #475569; font-style: italic; }
+  .code-block .st { color: #86efac; }
+  .code-block .num { color: #fdba74; }
+
+  /* ── DIFF BANNER ── */
+  .diff-banner {
+    background: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.25);
+    border-radius: 10px; padding: 18px 24px;
+    margin-bottom: 28px;
+  }
+  .diff-banner-title {
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;
+    color: var(--orange); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .diff-banner-body { color: var(--muted); font-size: 13px; }
+
+  /* ── MISC ── */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+  .tag-free { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.25); }
+  .tag-open { background: rgba(59,130,246,0.1); color: #93c5fd; border: 1px solid rgba(59,130,246,0.25); }
+  .tag-new { background: rgba(249,115,22,0.1); color: #fdba74; border: 1px solid rgba(249,115,22,0.25); }
+  ul.clean { list-style: none; padding: 0; }
+  ul.clean li { padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+  ul.clean li:last-child { border-bottom: none; }
+  ul.clean li::before { content: '→ '; color: var(--accent); font-family: 'IBM Plex Mono', monospace; }
+  .flow-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  .inline-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; background: var(--bg3); border: 1px solid var(--border2); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-badge">AX Hackathon — Phase 1 Blueprint · Problem ID 09</div>
+    <h1>OccluSplat v2</h1>
+    <p class="hero-sub">Occlusion-Aware 3D Scene Reconstruction in Partially Observable Real-World Environments — now with OccluGaussian scene partitioning</p>
+    <div class="hero-pills">
+      <span class="pill pill-blue">Autonomous Systems</span>
+      <span class="pill pill-cyan">3D Perception</span>
+      <span class="pill pill-red">Occlusion Reasoning</span>
+      <span class="pill pill-orange">Gaussian Splatting</span>
+      <span class="pill pill-green">ROS2 Nav2</span>
+      <span class="pill pill-purple">6-Layer Architecture</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- TAB NAV -->
+  <div style="padding-top: 40px;">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('problem')">Problem</button>
+      <button class="tab-btn" onclick="switchTab('solution')">Solution</button>
+      <button class="tab-btn" onclick="switchTab('architecture')">Architecture</button>
+      <button class="tab-btn" onclick="switchTab('novelty')">Novelty</button>
+      <button class="tab-btn" onclick="switchTab('datasets')">Datasets</button>
+      <button class="tab-btn" onclick="switchTab('models')">Models & Tools</button>
+      <button class="tab-btn" onclick="switchTab('kpi')">KPIs & Demo</button>
+      <button class="tab-btn" onclick="switchTab('comparison')">Comparison</button>
+    </div>
+  </div>
+
+  <!-- ══ TAB: PROBLEM ══ -->
+  <div id="tab-problem" class="tab-pane active section">
+    <div class="sec-label">Selected Problem · PS-09</div>
+    <div class="sec-title">Why standard SLAM breaks in cluttered environments</div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">
+          <span style="color:var(--red)">◆</span> Occluded obstacles
+        </div>
+        <div class="card-body">
+          <p>Objects hidden behind furniture or structures create invisible blind spots. Standard sensors only return data where rays hit — they return nothing behind an opaque surface.</p>
+          <p><strong style="color:var(--text)">Consequence:</strong> Robot path planning treats hidden zones as free space → collision risk.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span style="color:var(--orange)">◆</span> Incomplete maps
+        </div>
+        <div class="card-body">
+          <p>Limited viewpoints during exploration leave reconstruction gaps. The robot cannot distinguish "no geometry here" from "geometry exists but was never seen."</p>
+          <p><strong style="color:var(--text)">Consequence:</strong> Free-space estimation fails; planners route through unknown occupied areas.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span style="color:var(--yellow)">◆</span> Mesh holes
+        </div>
+        <div class="card-body">
+          <p>Sparse sensor data produces fragmented geometry in the reconstruction mesh. Loop closure and localisation rely on dense, continuous geometry.</p>
+          <p><strong style="color:var(--text)">Consequence:</strong> SLAM drift, missed loop closures, and unreliable pose estimates.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span style="color:var(--purple)">◆</span> Binary space assumption
+        </div>
+        <div class="card-body">
+          <p>Traditional SLAM classifies every voxel as occupied or free. It has no concept of occluded (unknown but possibly dangerous). This is the core unsolved problem OccluSplat addresses.</p>
+          <p><strong style="color:var(--text)">Consequence:</strong> No uncertainty-aware path planning is possible.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px; border-color: rgba(59,130,246,0.2);">
+      <div class="card-title" style="color:var(--accent)">Why we selected this problem</div>
+      <div class="card-body">
+        <p>Our prior work on indoor navigation (SIH 2024, PS-1710) used Wi-Fi RTT + A*/Dijkstra path planning and broke down in cluttered, partially-visible environments like railway stations and warehouses — exactly this failure mode, but at a surface level. OccluSplat attacks the root cause: the absence of geometric uncertainty in the reconstruction and planning stack.</p>
+        <p>Target environments: mobile robots, warehouse automation agents, indoor service bots, railway station navigation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: SOLUTION ══ -->
+  <div id="tab-solution" class="tab-pane section">
+    <div class="sec-label">Proposed Solution</div>
+    <div class="sec-title">OccluSplat — Reconstruct → Reason → Render</div>
+
+    <div class="diff-banner">
+      <div class="diff-banner-title">
+        <span>🔶</span> OccluGaussian integration — what changed in v2
+      </div>
+      <div class="diff-banner-body">
+        The original OccluSplat pipeline trained a single 3DGS scene on the entire VGGT point cloud. v2 inserts a graph-based scene partitioning step (OccluGaussian Section 3.1) between VGGT initialisation and 3DGS training. Cameras are clustered into overlapping sub-scenes using attributed graph clustering. Each sub-scene is trained independently, then merged. The result is sharper per-region reconstructions, better GPU utilisation, and cleaner occlusion boundaries — all three of which improve our core KPIs.
+      </div>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="card" style="text-align:center; padding: 32px 20px;">
+        <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:var(--accent);">01</div>
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin: 8px 0 6px;">Reconstruct</div>
+        <div class="card-body">Dense depth completion → TSDF mesh backbone with per-region Gaussian training</div>
+      </div>
+      <div class="card" style="text-align:center; padding: 32px 20px;">
+        <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:var(--red);">02</div>
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin: 8px 0 6px;">Reason</div>
+        <div class="card-body">Per-voxel occlusion classification → Occupancy Network predicts hidden geometry</div>
+      </div>
+      <div class="card" style="text-align:center; padding: 32px 20px;">
+        <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:var(--purple);">03</div>
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin: 8px 0 6px;">Render</div>
+        <div class="card-body">Occluded zones glow red in viewer; novel-view synthesis peeks around corners</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px;">
+      <div class="card-title">End-to-end user-facing output</div>
+      <div class="card-body">
+        <p>A robot enters a cluttered room. The TSDF mesh builds in real time (grey wireframe). Gaussian Splats fill in photorealistic colour in clustered sub-scene order — regions with dense camera overlap resolve first. Occluded zones appear as glowing red semi-transparent Gaussian volumes — the robot's blind spots are literally visible. The navigation path curves around the red zones. As the robot moves, red zones shrink and new sub-scenes are activated. A "novel view" button synthesises a camera angle from inside a cabinet that doesn't physically exist.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px; border-color: rgba(249,115,22,0.3);">
+      <div class="card-title"><span style="color:var(--orange)">◆</span> OccluGaussian scene partitioning — practical approach <span class="new-badge">NEW</span></div>
+      <div class="card-body">
+        <p>Since the OccluGaussian paper (Section 3.1) does not release code, we re-implement the attributed graph clustering step using publicly available libraries. The implementation is approximately 250–300 lines of Python using NetworkX (graph construction), scikit-learn (spectral clustering), and NumPy.</p>
+        <p style="margin-top:10px;"><strong style="color:var(--text)">Algorithm overview:</strong></p>
+      </div>
+      <div class="code-block">
+<span class="cm"># Step 1 — Build camera co-visibility graph</span>
+<span class="kw">for</span> i, j <span class="kw">in</span> camera_pairs:
+    shared = visible_voxels[i] & visible_voxels[j]
+    <span class="kw">if</span> <span class="fn">len</span>(shared) > threshold:
+        G.<span class="fn">add_edge</span>(i, j, weight=<span class="fn">len</span>(shared))
+
+<span class="cm"># Step 2 — Attributed clustering (geometry + appearance)</span>
+node_feats = <span class="fn">concat</span>([camera_positions, mean_appearance_embedding])
+clusters = SpectralClustering(n_clusters=K, affinity=<span class="st">'precomputed'</span>).<span class="fn">fit</span>(A)
+
+<span class="cm"># Step 3 — Assign cameras to sub-scenes with overlap margin</span>
+<span class="kw">for</span> cluster_id <span class="kw">in</span> range(K):
+    core = cameras_in_cluster[cluster_id]
+    boundary = <span class="fn">get_boundary_cameras</span>(core, G, margin=<span class="num">0.15</span>)
+    sub_scenes[cluster_id] = core | boundary  <span class="cm"># intentional overlap</span>
+
+<span class="cm"># Step 4 — Train 3DGS per sub-scene, then merge</span>
+<span class="kw">for</span> scene <span class="kw">in</span> sub_scenes:
+    gaussians[scene] = <span class="fn">train_3dgs</span>(scene.cameras, scene.point_cloud)
+full_scene = <span class="fn">merge_gaussians</span>(gaussians, boundary_blend=True)</div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: ARCHITECTURE ══ -->
+  <div id="tab-architecture" class="tab-pane section">
+    <div class="sec-label">Technical Architecture</div>
+    <div class="sec-title">Six-layer occlusion-aware reconstruction system</div>
+
+    <div class="pipeline">
+
+      <div class="pipe-step">
+        <div class="pipe-line-col">
+          <div class="pipe-dot" style="border-color:var(--accent); background: rgba(59,130,246,0.15);"></div>
+          <div class="pipe-connector"></div>
+        </div>
+        <div class="pipe-content">
+          <div class="pipe-tag" style="color:var(--accent)">Layer 1 — Input</div>
+          <div style="font-family:'Syne',sans-serif; font-size:15px; font-weight:600; margin-bottom:6px;">RGB-D Sensor Stream</div>
+          <div class="card-body">RGB frames (H×W×3) + Sparse depth mask (~500 px/image) from a standard RGB-D camera (RealSense D435 / Azure Kinect). No proprietary hardware required.</div>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-line-col">
+          <div class="pipe-dot" style="border-color:var(--accent2); background: rgba(6,182,212,0.15);"></div>
+          <div class="pipe-connector"></div>
+        </div>
+        <div class="pipe-content">
+          <div class="pipe-tag" style="color:var(--accent2)">Layer 2 — Dense Depth Completion</div>
+          <div style="font-family:'Syne',sans-serif; font-size:15px; font-weight:600; margin-bottom:6px;">CompletionFormer</div>
+          <div class="card-body">Joint CNN-Transformer fills 500 sparse depth pixels to a full dense map (H×W×1). Self-attention propagates depth across texture boundaries. Achieves &lt;1.8 cm reconstruction error on ScanNet — the key unlock for all downstream geometry.</div>
+          <div class="pipe-model">arXiv 2304.13030 · Open source · PyTorch</div>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-line-col">
+          <div class="pipe-dot" style="border-color:var(--purple); background: rgba(168,85,247,0.15);"></div>
+          <div class="pipe-connector"></div>
+        </div>
+        <div class="pipe-content">
+          <div class="pipe-tag" style="color:var(--purple)">Layer 3 — 3D Reconstruction + Scene Partitioning</div>
+          <div style="font-family:'Syne',sans-serif; font-size:15px; font-weight:600; margin-bottom:6px;">VGGT → OccluGaussian partitioning <span class="new-badge">UPGRADED</span> → Atlas TSDF + 3DGS</div>
+          <div class="card-body">
+            <p><strong style="color:var(--text)">VGGT</strong> (Meta AI) — feed-forward 3D point maps and depth from posed RGB frames. Initialises the point cloud for 3DGS.</p>
+            <p style="margin-top:8px;"><strong style="color:var(--orange)">OccluGaussian scene partitioning (NEW)</strong> — attributed graph clustering groups cameras by shared visible geometry. Each cluster becomes an independent sub-scene with a 15% boundary overlap margin. Sub-scenes are trained separately and merged. Result: sharper per-region Gaussians, fewer wasted training iterations, cleaner occlusion boundaries.</p>
+            <p style="margin-top:8px;"><strong style="color:var(--text)">Atlas TSDF</strong> (ECCV 2020) — end-to-end 3D mesh backbone from posed images. Target F1 &gt; 0.95.</p>
+            <p style="margin-top:8px;"><strong style="color:var(--text)">3DGS per sub-scene</strong> (Kerbl 2023 + FlashGS CVPR 2025) — Gaussians trained on each sub-scene cluster, then merged. FlashGS provides 30× speedup for real-time demo rendering.</p>
+          </div>
+          <div class="pipe-model">NetworkX · scikit-learn · gsplat · Nerfstudio · All open source</div>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-line-col">
+          <div class="pipe-dot" style="border-color:var(--red); background: rgba(239,68,68,0.15);"></div>
+          <div class="pipe-connector"></div>
+        </div>
+        <div class="pipe-content">
+          <div class="pipe-tag" style="color:var(--red)">Layer 4 — Occlusion Reasoning</div>
+          <div style="font-family:'Syne',sans-serif; font-size:15px; font-weight:600; margin-bottom:6px;">Per-voxel classifier + Occupancy Network</div>
+          <div class="card-body">
+            <p>Each voxel is classified into one of three states by ray-casting against the TSDF mesh:</p>
+            <ul style="list-style:none; padding:0; margin:8px 0;">
+              <li style="padding:3px 0;"><span class="inline-tag" style="color:var(--green)">OCCUPIED</span> — ray hit a surface</li>
+              <li style="padding:3px 0;"><span class="inline-tag" style="color:var(--accent2)">FREE</span> — ray passed through without hitting</li>
+              <li style="padding:3px 0;"><span class="inline-tag" style="color:var(--red)">OCCLUDED</span> — behind an occupied surface; unknown, potentially dangerous</li>
+            </ul>
+            <p>Occupancy Network (Mescheder et al. 2019, fine-tuned on ScanNet) predicts plausible geometry for OCCLUDED voxels. Poisson surface reconstruction fills mesh holes. Occluded-zone Gaussians are seeded with opacity ∝ occlusion uncertainty and colour ∝ risk score.</p>
+          </div>
+          <div class="pipe-model">Custom voxel classifier (ray-cast) · Occupancy Network · Open3D Poisson reconstruction</div>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-line-col">
+          <div class="pipe-dot" style="border-color:var(--green); background: rgba(34,197,94,0.15);"></div>
+          <div class="pipe-connector"></div>
+        </div>
+        <div class="pipe-content">
+          <div class="pipe-tag" style="color:var(--green)">Layer 5 — Semantic Segmentation</div>
+          <div style="font-family:'Syne',sans-serif; font-size:15px; font-weight:600; margin-bottom:6px;">Mask2Former / SAM2 → 3D multi-view voting</div>
+          <div class="card-body">Mask2Former produces panoptic 2D masks per frame (fine-tuned on ScanNet classes: floor, wall, ceiling, platform, other). SAM2 provides zero-shot fallback for novel object classes. Masks are projected onto the 3D mesh via camera pose and per-voxel label voting. Occluded zones inherit adjacent class labels to propagate semantic context behind obstacles.</div>
+          <div class="pipe-model">Mask2Former (Meta AI, CVPR 2022) · SAM2 (Meta AI 2024) · Both open source</div>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-line-col">
+          <div class="pipe-dot" style="border-color:var(--yellow); background: rgba(234,179,8,0.15);"></div>
+          <div class="pipe-connector" style="opacity:0.3;"></div>
+        </div>
+        <div class="pipe-content">
+          <div class="pipe-tag" style="color:var(--yellow)">Layer 6 — Navigation Stack</div>
+          <div style="font-family:'Syne',sans-serif; font-size:15px; font-weight:600; margin-bottom:6px;">OctoMap → ROS2 Nav2 + custom occlusion costmap</div>
+          <div class="card-body">
+            <p>TSDF mesh is converted to OctoMap (3D occupancy grid). A custom ROS2 Nav2 costmap plugin assigns costs:</p>
+            <ul style="list-style:none; padding:0; margin:8px 0;">
+              <li style="padding:3px 0;"><span class="inline-tag" style="color:var(--green)">FREE</span> → cost = 0</li>
+              <li style="padding:3px 0;"><span class="inline-tag" style="color:var(--red)">OCCUPIED</span> → cost = ∞</li>
+              <li style="padding:3px 0;"><span class="inline-tag" style="color:var(--orange)">OCCLUDED</span> → cost = k × uncertainty_score</li>
+            </ul>
+            <p>SMAC planner avoids danger and adds a small information-gain bonus for paths that expand the visible frontier — the robot is incentivised to reduce its own blind spots.</p>
+          </div>
+          <div class="pipe-model">OctoMap · ROS2 Nav2 · SMAC Planner · All open source</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ TAB: NOVELTY ══ -->
+  <div id="tab-novelty" class="tab-pane section">
+    <div class="sec-label">Novelty & Innovation</div>
+    <div class="sec-title">Four novel contributions — one new in v2</div>
+
+    <div class="card-grid" style="margin-bottom:24px;">
+
+      <div class="contrib-card c1">
+        <div class="contrib-number">01</div>
+        <div class="card-title">Uncertainty-tinted Gaussian primitives</div>
+        <div class="card-body">
+          <p>No prior system uses 3DGS to visualise what the robot does not know. We spawn Gaussians in OCCLUDED voxels with:</p>
+          <ul style="list-style:none; padding:0; margin-top:8px;">
+            <li style="padding:3px 0; color:var(--muted);">→ Opacity ∝ occlusion_score (0.3–0.7 range)</li>
+            <li style="padding:3px 0; color:var(--muted);">→ Colour lerp(orange, red, risk_score)</li>
+            <li style="padding:3px 0; color:var(--muted);">→ Covariance = uncertainty ellipsoid of the voxel</li>
+          </ul>
+          <p style="margin-top:8px;">This is a new use of the Gaussian primitive: not for appearance reconstruction but for geometric ignorance quantification.</p>
+        </div>
+      </div>
+
+      <div class="contrib-card c2">
+        <div class="contrib-number">02</div>
+        <div class="card-title">Occlusion-penalised costmap with information-gain bonus</div>
+        <div class="card-body">
+          <p>Standard costmaps are binary (obstacle / free). Our costmap uses a continuous occlusion score as a soft penalty, plus a small exploration bonus for paths that expand the visible frontier.</p>
+          <p style="margin-top:8px;">The robot is not just avoiding danger — it is actively incentivised to reduce its own blind spots. This is uncertainty-aware path planning, not just uncertainty-aware reconstruction.</p>
+        </div>
+      </div>
+
+      <div class="contrib-card c3">
+        <div class="contrib-number">03</div>
+        <div class="card-title">MeshSplats hybrid representation</div>
+        <div class="card-body">
+          <p>By applying MeshSplats transformation (arXiv 2502.07754) post-training, we get: Gaussian Splatting appearance quality for novel-view synthesis + mesh compatibility for ray tracing, collision geometry, and navigation stack integration.</p>
+          <p style="margin-top:8px;">Vanilla 3DGS cannot do ray tracing. Vanilla meshes cannot do photorealistic novel-view synthesis. MeshSplats does both.</p>
+        </div>
+      </div>
+
+      <div class="contrib-card c4 new-contrib">
+        <div class="contrib-number" style="color: rgba(249,115,22,0.2);">04</div>
+        <div class="card-title">OccluGaussian sub-scene partitioning <span class="new-badge">NEW in v2</span></div>
+        <div class="card-body">
+          <p>Between VGGT initialisation and 3DGS training, we insert an attributed graph clustering step adapted from OccluGaussian (Section 3.1). Cameras are grouped by shared visible geometry into overlapping sub-scenes.</p>
+          <p style="margin-top:8px;">Benefits: sharper Gaussians per region, less wasted GPU on cameras with no common overlap, and cleaner occlusion boundaries (sub-scene boundaries coincide with real visibility boundaries). All dependencies are open source: NetworkX + scikit-learn + NumPy. Approximately 250–300 lines of re-implemented clustering logic.</p>
+          <p style="margin-top:8px;"><strong style="color:var(--orange)">Why this is the best OccluGaussian feature to integrate:</strong> It slots cleanly between two existing pipeline stages (VGGT → 3DGS), has no dependency on unreleased code, directly improves our F1 KPI, and requires zero changes to the navigation or semantic layers.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card-title">Novel-view synthesis as agentic planning</div>
+      <div class="card-body">
+        <p>Before the robot physically moves to a new viewpoint, the 3DGS model renders what that view would look like from inside the merged Gaussian scene. The navigation planner uses these synthetic renders to estimate whether navigating there reduces occlusion — a form of information-gain-guided exploration.</p>
+        <p style="margin-top:8px;">With sub-scene partitioning, the synthetic render quality is higher within each cluster, leading to more reliable information-gain estimates near cluster boundaries — exactly where occlusion transitions happen most.</p>
+        <p style="margin-top:8px;"><strong style="color:var(--text)">Agentic loop:</strong> observe → partition → synthesise → decide → move → re-cluster</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: DATASETS ══ -->
+  <div id="tab-datasets" class="tab-pane section">
+    <div class="sec-label">Open Datasets</div>
+    <div class="sec-title">All publicly available under open research licences</div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Size</th>
+            <th>Use in OccluSplat</th>
+            <th>Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ScanNet v2</strong><br><span style="color:var(--muted); font-size:11px;">Large-scale indoor RGB-D</span></td>
+            <td class="muted">1,513 scenes</td>
+            <td>Primary training + evaluation. Ground-truth meshes for F1 and reconstruction error. Fine-tuning Occupancy Network. <strong style="color:var(--orange)">NEW: sub-scene partitioning validation — ground truth camera clusters available.</strong></td>
+            <td><span class="tag tag-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><strong>7-Scenes</strong><br><span style="color:var(--muted); font-size:11px;">Microsoft Research</span></td>
+            <td class="muted">7 environments</td>
+            <td>Evaluation of localisation accuracy and depth completion. Tests camera pose input to 3DGS training.</td>
+            <td><span class="tag tag-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><strong>Replica Dataset</strong><br><span style="color:var(--muted); font-size:11px;">Meta / Facebook Research</span></td>
+            <td class="muted">18 scenes</td>
+            <td>High-quality 3D indoor reconstructions with semantic labels. Ground truth for floor / wall / ceiling / platform class accuracy (&gt;90% KPI).</td>
+            <td><span class="tag tag-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><strong>SUN RGB-D</strong><br><span style="color:var(--muted); font-size:11px;">Princeton</span></td>
+            <td class="muted">10,335 images</td>
+            <td>Supplemental semantic class validation. 3D bounding boxes for additional obstacle diversity.</td>
+            <td><span class="tag tag-open">Open</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:16px; border-color: rgba(34,197,94,0.2);">
+      <div class="card-title" style="color:var(--green)">No proprietary data required</div>
+      <div class="card-body">All datasets are publicly available under open research licences. No proprietary data required for training or evaluation. ScanNet requires a research agreement (standard academic use). The others are freely downloadable.</div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: MODELS ══ -->
+  <div id="tab-models" class="tab-pane section">
+    <div class="sec-label">Models & Tools</div>
+    <div class="sec-title">Complete open-source stack — zero proprietary dependencies</div>
+
+    <div class="card" style="padding:0; overflow:hidden; margin-bottom:24px;">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Role</th><th>Usage</th><th>Licence</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">CompletionFormer<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">arXiv 2304.13030</span></td>
+            <td>Sparse-to-dense depth completion</td>
+            <td>Used as-is. Input: RGB + 500-px sparse depth → output: dense depth map</td>
+            <td><span class="tag tag-free">MIT</span></td>
+          </tr>
+          <tr>
+            <td class="mono">VGGT<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">Meta AI</span></td>
+            <td>Feed-forward 3D: point maps, depth, camera params</td>
+            <td>Point cloud initialiser for 3DGS per sub-scene</td>
+            <td><span class="tag tag-free">Apache 2.0</span></td>
+          </tr>
+          <tr>
+            <td class="mono new-row">OccluGaussian partitioning<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">Re-implemented</span></td>
+            <td class="new-row">Camera graph clustering → sub-scenes <span class="new-badge">NEW</span></td>
+            <td>Re-implemented from paper Section 3.1. NetworkX + scikit-learn + NumPy. ~280 lines.</td>
+            <td><span class="tag tag-new">Custom</span></td>
+          </tr>
+          <tr>
+            <td class="mono">Atlas TSDF<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">ECCV 2020</span></td>
+            <td>End-to-end 3D scene reconstruction</td>
+            <td>Mesh backbone. Target: F1 &gt; 0.95</td>
+            <td><span class="tag tag-free">MIT</span></td>
+          </tr>
+          <tr>
+            <td class="mono">3DGS (Kerbl 2023)<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">SIGGRAPH/ACM ToG</span></td>
+            <td>Photorealistic novel-view synthesis</td>
+            <td>Core differentiator. Extended with uncertainty Gaussians. Trained per sub-scene.</td>
+            <td><span class="tag tag-free">MIT</span></td>
+          </tr>
+          <tr>
+            <td class="mono">FlashGS<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">CVPR 2025</span></td>
+            <td>30× speedup over vanilla 3DGS; 125+ FPS at 4K</td>
+            <td>Real-time rendering in demo</td>
+            <td><span class="tag tag-free">Apache 2.0</span></td>
+          </tr>
+          <tr>
+            <td class="mono">MeshSplats<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">arXiv 2502.07754</span></td>
+            <td>Converts 3DGS to mesh for ray tracing</td>
+            <td>Post-training conversion; enables shadow/reflection rendering</td>
+            <td><span class="tag tag-free">Open</span></td>
+          </tr>
+          <tr>
+            <td class="mono">Mask2Former<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">Meta AI, CVPR 2022</span></td>
+            <td>Panoptic + semantic segmentation</td>
+            <td>2D mask generation per frame; fine-tuned on ScanNet classes</td>
+            <td><span class="tag tag-free">MIT</span></td>
+          </tr>
+          <tr>
+            <td class="mono">SAM2<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">Meta AI 2024</span></td>
+            <td>Zero-shot instance segmentation</td>
+            <td>Fallback for novel object classes not in ScanNet fine-tuning</td>
+            <td><span class="tag tag-free">Apache 2.0</span></td>
+          </tr>
+          <tr>
+            <td class="mono">Depth-Anything v2<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">HuggingFace 2024</span></td>
+            <td>Monocular depth prior</td>
+            <td>Auxiliary depth for frames without LiDAR</td>
+            <td><span class="tag tag-free">Apache 2.0</span></td>
+          </tr>
+          <tr>
+            <td class="mono">ORB-SLAM3<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">Open source</span></td>
+            <td>Real-time SLAM, camera pose estimation</td>
+            <td>Pose input for 3DGS training</td>
+            <td><span class="tag tag-free">GPL v3</span></td>
+          </tr>
+          <tr>
+            <td class="mono">Occupancy Network<br><span style="color:var(--muted); font-size:10px; font-family:sans-serif;">Mescheder et al. 2019</span></td>
+            <td>Implicit occupancy prediction for occluded regions</td>
+            <td>Fine-tuned on ScanNet; predicts geometry behind obstacles</td>
+            <td><span class="tag tag-free">MIT</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:12px;">Development Tools & Libraries</div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Purpose</th><th>Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">Nerfstudio</td><td>3DGS training harness and visualiser</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">gsplat</td><td>Modular differentiable Gaussian rasteriser (Nerfstudio)</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">NetworkX</td><td>Camera co-visibility graph construction (OccluGaussian)</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">scikit-learn</td><td>Spectral clustering for sub-scene partitioning</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">Open3D</td><td>Point cloud processing, Poisson surface reconstruction</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">COLMAP</td><td>Structure-from-Motion, camera pose estimation</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">ROS2 + Nav2</td><td>Navigation stack and costmap framework</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">OctoMap</td><td>3D occupancy grid from TSDF mesh</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">PyTorch 2.x</td><td>All model training and inference</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">Weights & Biases</td><td>Experiment tracking for KPI metrics</td><td><span class="tag tag-free">Free tier</span></td></tr>
+          <tr><td class="mono">gsplat.js / WebGL</td><td>Browser-based Gaussian viewer for demo</td><td><span class="tag tag-free">Free</span></td></tr>
+          <tr><td class="mono">Kiri Engine 3DGS</td><td>3DGS rendering and export tool</td><td><span class="tag tag-free">Free</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-label" style="margin: 24px 0 12px;">Custom components to build</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">Occlusion classifier</div>
+        <div class="card-body">Voxel-level classifier (occupied / free / occluded) trained on ScanNet with ray-cast supervision. ~500 lines PyTorch.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Uncertainty-Gaussian seeder</div>
+        <div class="card-body">Module that spawns and parameterises occluded-zone Gaussians from voxel occlusion scores. ~200 lines Python.</div>
+      </div>
+      <div class="card new-contrib" style="border-color: rgba(249,115,22,0.3);">
+        <div class="card-title">OccluGaussian partitioner <span class="new-badge">NEW</span></div>
+        <div class="card-body">Camera graph clustering → sub-scene assignment. Re-implemented from OccluGaussian Section 3.1. ~280 lines. NetworkX + scikit-learn.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Occlusion-aware costmap plugin</div>
+        <div class="card-body">ROS2 Nav2 plugin — custom costmap layer with occlusion penalty + information-gain bonus. C++ ROS2 plugin.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: KPI ══ -->
+  <div id="tab-kpi" class="tab-pane section">
+    <div class="sec-label">KPIs & Demo</div>
+    <div class="sec-title">Target metrics and 8-step demo flow</div>
+
+    <div class="card" style="padding:0; overflow:hidden; margin-bottom:28px;">
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Target</th><th>Baseline</th><th>How we hit it</th><th>v2 uplift</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>F1 score — filled 3D mesh</td>
+            <td style="color:var(--green); font-weight:500;">&gt; 0.95</td>
+            <td class="muted">0.85</td>
+            <td>CompletionFormer dense depth → Atlas TSDF achieves &lt;1.8 cm error on ScanNet. Diffusion hole-filling closes remaining gaps.</td>
+            <td style="color:var(--orange);">+~0.02 from sub-scene training — less cross-contamination between distant regions.</td>
+          </tr>
+          <tr>
+            <td>Semantic accuracy</td>
+            <td style="color:var(--green); font-weight:500;">&gt; 90%</td>
+            <td class="muted">60%</td>
+            <td>Mask2Former achieves 92%+ on ScanNet panoptic. 3D multi-view voting further boosts accuracy.</td>
+            <td style="color:var(--orange);">Sub-scene boundaries align with real semantic region boundaries → fewer voting conflicts.</td>
+          </tr>
+          <tr>
+            <td>Reconstruction accuracy</td>
+            <td style="color:var(--green); font-weight:500;">&lt; 2 cm</td>
+            <td class="muted">5 cm</td>
+            <td>Dense depth completion is the key unlock. CompletionFormer + TSDF fusion reaches 1.8 cm on ScanNet.</td>
+            <td class="muted">No change — depth completion is pre-partitioning.</td>
+          </tr>
+          <tr>
+            <td>Rendering FPS (demo)</td>
+            <td style="color:var(--green); font-weight:500;">&gt; 60 FPS</td>
+            <td class="muted">~4 FPS (vanilla 3DGS)</td>
+            <td>FlashGS provides 30× speedup → 125+ FPS at 4K resolution.</td>
+            <td style="color:var(--orange);">Per-sub-scene culling: only active sub-scenes are rendered. Reduces Gaussian count in view by ~40%.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:16px;">8-Step Demo Flow</div>
+    <div class="card">
+      <div class="demo-step">
+        <div class="demo-num">01</div>
+        <div>Robot enters cluttered room. RGB + sparse depth streams begin. ORB-SLAM3 estimates camera poses in real time.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">02</div>
+        <div>TSDF mesh builds in real time — grey wireframe fills in as the robot pans the room.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">02b</div>
+        <div style="color:var(--orange);">OccluGaussian partitioner clusters cameras on-the-fly into sub-scenes. A small UI indicator shows the active cluster count and current sub-scene boundary in the viewer.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">03</div>
+        <div>Gaussian Splats populate known geometry sub-scene by sub-scene — regions with dense camera overlap resolve first, visually demonstrating the quality benefit of partitioning.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">04</div>
+        <div>Occluded zones appear as glowing red semi-transparent Gaussian volumes — blind spots literally visible. Opacity encodes uncertainty score.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">05</div>
+        <div>Semantic labels colour the mesh: floor → blue, walls → grey, platforms → green. Occluded zones inherit adjacent class colours at reduced opacity.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">06</div>
+        <div>Navigation path overlaid — curves around red zones. Occlusion-penalised costmap visible as a heatmap overlay.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">07</div>
+        <div>Robot moves. Red zones shrink as scene is revealed. Sub-scene clusters update dynamically as new cameras are added.</div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">08</div>
+        <div>"Novel view" button — renders a synthetic camera angle from inside a cabinet. Uses the merged Gaussian scene from all trained sub-scenes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: COMPARISON ══ -->
+  <div id="tab-comparison" class="tab-pane section">
+    <div class="sec-label">Comparison</div>
+    <div class="sec-title">OccluSplat v2 vs state of the art</div>
+
+    <div class="card" style="padding:0; overflow:hidden; margin-bottom:24px;">
+      <table>
+        <thead>
+          <tr><th>System</th><th>Geometry</th><th>Occlusion</th><th>Semantics</th><th>Navigation</th><th>Visualisation</th><th>Sub-scene</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ORB-SLAM3</td>
+            <td class="check">✓</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="muted">Basic</td>
+            <td class="muted">Point cloud</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>NeuralRecon / Atlas</td>
+            <td class="check">✓</td>
+            <td class="partial">Partial</td>
+            <td class="cross">✗</td>
+            <td class="muted">External</td>
+            <td class="muted">Mesh only</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>MonoSDF / NeRF variants</td>
+            <td class="check">✓</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="muted">Novel views</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>Vanilla 3DGS (Kerbl 2023)</td>
+            <td class="muted">Visual only</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="check">Photorealistic</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>Street Gaussians (ZJU3DV)</td>
+            <td class="muted">Outdoor</td>
+            <td class="cross">✗</td>
+            <td class="muted">Dynamic</td>
+            <td class="cross">✗</td>
+            <td class="muted">Outdoor</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr style="background: rgba(59,130,246,0.04); border-top: 1px solid rgba(59,130,246,0.2);">
+            <td><strong style="color:var(--accent)">OccluSplat v2 (ours)</strong></td>
+            <td class="check">✓ TSDF mesh</td>
+            <td class="check">✓ Probabilistic</td>
+            <td class="check">✓ 3D voting</td>
+            <td class="check">✓ Uncertainty-aware</td>
+            <td class="check">✓ Occluded zones visible</td>
+            <td style="color:var(--orange); font-weight:500;">✓ OccluGaussian</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">Evolution from SIH 2024 (PS-1710)</div>
+      <div class="card-body">
+        <p style="margin-bottom:12px;">Our previous indoor navigation system used Wi-Fi RTT + A*/Dijkstra on a flat 2D map. OccluSplat v2 replaces every layer of that stack:</p>
+      </div>
+      <div style="padding: 0 24px 20px;">
+        <table>
+          <thead><tr><th>SIH 2024 component</th><th>OccluSplat v2 replacement</th></tr></thead>
+          <tbody>
+            <tr><td class="muted">Wi-Fi RTT positioning</td><td>3DGS localisation in a photorealistic map</td></tr>
+            <tr><td class="muted">2D floor map</td><td>Full 3D TSDF mesh with semantic labels</td></tr>
+            <tr><td class="muted">Binary obstacle grid</td><td>Probabilistic occlusion costmap</td></tr>
+            <tr><td class="muted">A* on known map</td><td>Uncertainty-aware SMAC planner with exploration bonus</td></tr>
+            <tr><td class="muted">Single global scene</td><td class="new-row">Sub-scene partitioned Gaussian map (OccluGaussian)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Technical stack summary</div>
+      <div class="code-block">
+Input       → RGB-D Camera (RGB + sparse depth, ~500 px/img)
+Depth       → CompletionFormer (dense depth completion, &lt;1.8 cm)
+Pose        → ORB-SLAM3 (real-time camera pose estimation)
+Point cloud → VGGT (Meta AI, feed-forward 3D)
+Partition   → OccluGaussian clustering [NEW] (NetworkX + scikit-learn)
+Mesh        → Atlas TSDF (geometry backbone, F1 &gt; 0.95)
+Appearance  → 3D Gaussian Splatting per sub-scene + FlashGS (125+ FPS)
+Occlusion   → Uncertainty-tinted Gaussian primitives (novel)
+Hole fill   → Occupancy Network + Poisson reconstruction (Open3D)
+Mesh hybrid → MeshSplats (ray tracing + navigation mesh)
+Semantics   → Mask2Former → 3D multi-view voting
+Navigation  → OctoMap → ROS2 Nav2 + custom occlusion costmap
+Evaluation  → ScanNet v2 + 7-Scenes + Replica Dataset
+Rendering   → Nerfstudio + gsplat.js (WebGL) + Kiri Engine
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div style="text-align:center; padding: 32px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 11px; border-top: 1px solid var(--border); margin-top: 32px;">
+  OccluSplat v2 · AX Hackathon Phase 1 Blueprint · Problem ID 09 · All tools and models open-source
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
